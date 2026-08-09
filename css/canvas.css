@@ -1,0 +1,465 @@
+/* Office Document Canvas & Paper Styles */
+
+.editor-workspace {
+  flex: 1;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-app);
+}
+
+/* Rulers Wrapper */
+.ruler-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--ruler-size);
+  height: var(--ruler-size);
+  background-color: var(--office-ribbon-bg);
+  border-right: 1px solid var(--office-border);
+  border-bottom: 1px solid var(--office-border);
+  z-index: 40;
+}
+
+.ruler-horizontal {
+  position: absolute;
+  top: 0;
+  left: var(--ruler-size);
+  right: 0;
+  height: var(--ruler-size);
+  background-color: var(--office-ribbon-bg);
+  border-bottom: 1px solid var(--office-border);
+  z-index: 30;
+  overflow: hidden;
+  display: flex;
+}
+
+.ruler-vertical {
+  position: absolute;
+  top: var(--ruler-size);
+  left: 0;
+  bottom: 0;
+  width: var(--ruler-size);
+  background-color: var(--office-ribbon-bg);
+  border-right: 1px solid var(--office-border);
+  z-index: 30;
+  overflow: hidden;
+}
+
+.ruler-ticks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.05s ease-out;
+}
+
+.ruler-tick {
+  position: absolute;
+  background-color: var(--text-muted);
+}
+
+.ruler-tick.major {
+  background-color: var(--text-main);
+  font-weight: bold;
+}
+
+.ruler-label {
+  position: absolute;
+  font-size: 9px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  pointer-events: none;
+  font-weight: 500;
+}
+
+/* Scrollable Document Area */
+.canvas-scroll-area {
+  position: absolute;
+  top: var(--ruler-size);
+  left: var(--ruler-size);
+  right: 0;
+  bottom: 0;
+  overflow: auto;
+  padding: 40px 20px 80px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* A4 Sheet Container */
+.paper-page {
+  width: var(--a4-width-px);
+  min-height: var(--a4-height-px);
+  background-color: #ffffff;
+  color: #1a1a1a;
+  box-shadow: var(--paper-shadow);
+  padding: 60px 65px; /* Standard A4 2.5cm margins */
+  position: relative;
+  outline: none;
+  transition: transform 0.1s ease;
+  transform-origin: top center;
+  margin-bottom: 40px;
+}
+
+[data-theme="dark"] .paper-page {
+  background-color: #ffffff; /* Paper stays paper white for authentic print preview */
+  color: #1a1a1a;
+}
+
+/* Hide handles & UI badges during PDF Export */
+.exporting-pdf .resize-handle,
+.exporting-pdf .image-cm-badge,
+.exporting-pdf .image-floating-toolbar,
+.exporting-pdf .drop-overlay {
+  display: none !important;
+}
+
+.exporting-pdf .editor-image-wrapper {
+  outline: none !important;
+}
+
+.exporting-pdf .editor-image-wrapper.selected {
+  outline: none !important;
+}
+
+/* Content Editable Surface */
+.editor-content {
+  min-height: 980px;
+  outline: none;
+  font-family: 'Calibri', 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #222222;
+  word-wrap: break-word;
+}
+
+.editor-content:empty::before {
+  content: 'Comece a digitar seu documento Markdown aqui... (Ou arraste imagens / cole links de imagens)';
+  color: #999999;
+  font-style: italic;
+  pointer-events: none;
+}
+
+/* Standard HTML Element Styles in Paper */
+.editor-content h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent-color);
+  margin: 18px 0 10px 0;
+  border-bottom: 2px solid var(--accent-light);
+  padding-bottom: 6px;
+}
+
+.editor-content h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent-color);
+  margin: 16px 0 8px 0;
+}
+
+.editor-content h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333333;
+  margin: 14px 0 6px 0;
+}
+
+.editor-content p {
+  margin-bottom: 10px;
+}
+
+.editor-content blockquote {
+  border-left: 4px solid var(--accent-color);
+  padding: 8px 16px;
+  margin: 12px 0;
+  background-color: #f8f9fa;
+  color: #555555;
+  font-style: italic;
+  border-radius: 0 4px 4px 0;
+}
+
+.editor-content pre {
+  background: #2d3748;
+  color: #f7fafc;
+  padding: 14px 18px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.editor-content code {
+  background: #edf2f7;
+  color: #c53030;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.editor-content pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.editor-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+}
+
+.editor-content th, .editor-content td {
+  border: 1px solid #cbd5e0;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.editor-content th {
+  background-color: #f7fafc;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.editor-content hr {
+  border: none;
+  border-top: 2px dashed #cbd5e0;
+  margin: 20px 0;
+}
+
+.editor-content ul, .editor-content ol {
+  padding-left: 24px;
+  margin-bottom: 10px;
+}
+
+.editor-content li {
+  margin-bottom: 4px;
+}
+
+/* Image Wrappers & Interactive Resizing */
+.editor-image-wrapper {
+  display: inline-block;
+  position: relative;
+  margin: 8px 0;
+  vertical-align: middle;
+  user-select: none;
+  max-width: 100%;
+}
+
+.editor-image-wrapper img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+  transition: box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.editor-image-wrapper.selected {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
+/* 8 Resize Control Handles */
+.resize-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: var(--accent-color);
+  border: 2px solid #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 0 3px rgba(0,0,0,0.3);
+  z-index: 20;
+  display: none;
+}
+
+.editor-image-wrapper.selected .resize-handle {
+  display: block;
+}
+
+.handle-nw { top: -6px; left: -6px; cursor: nwse-resize; }
+.handle-n  { top: -6px; left: calc(50% - 5px); cursor: ns-resize; }
+.handle-ne { top: -6px; right: -6px; cursor: nesw-resize; }
+.handle-e  { top: calc(50% - 5px); right: -6px; cursor: ew-resize; }
+.handle-se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+.handle-s  { bottom: -6px; left: calc(50% - 5px); cursor: ns-resize; }
+.handle-sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.handle-w  { top: calc(50% - 5px); left: -6px; cursor: ew-resize; }
+
+/* Floating Size Tooltip in CM */
+.image-cm-badge {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1a1a1a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  display: none;
+  z-index: 30;
+}
+
+.editor-image-wrapper.selected .image-cm-badge {
+  display: block;
+}
+
+/* Floating Image Action Bar */
+.image-floating-toolbar {
+  position: absolute;
+  bottom: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-surface);
+  border: 1px solid var(--office-border);
+  border-radius: 6px;
+  padding: 3px 6px;
+  display: none;
+  gap: 4px;
+  box-shadow: var(--shadow-md);
+  z-index: 50;
+}
+
+.editor-image-wrapper.selected .image-floating-toolbar {
+  display: flex;
+}
+
+/* Drag & Drop Visual Overlay */
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 87, 154, 0.15);
+  border: 3px dashed var(--accent-color);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-color);
+  font-weight: 700;
+  font-size: 18px;
+  gap: 12px;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.drop-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Split Markdown Editor Pane */
+.split-pane {
+  flex: 1;
+  height: 100%;
+  display: none;
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  border-left: 1px solid var(--office-border);
+}
+
+.split-pane.active {
+  display: flex;
+  flex-direction: column;
+}
+
+.split-header {
+  height: 32px;
+  background: #252526;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #cccccc;
+  border-bottom: 1px solid #333333;
+}
+
+.raw-markdown-textarea {
+  flex: 1;
+  width: 100%;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 16px;
+  border: none;
+  outline: none;
+  resize: none;
+}
+
+/* Print & Native PDF Export Rules */
+@media print {
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  header.title-bar,
+  nav.ribbon-container,
+  .ruler-corner,
+  .ruler-horizontal,
+  .ruler-vertical,
+  footer.status-bar,
+  .modal-overlay,
+  #toast-container,
+  .split-pane,
+  .resize-handle,
+  .image-cm-badge,
+  .image-floating-toolbar,
+  .drop-overlay {
+    display: none !important;
+  }
+
+  main.editor-workspace {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    height: auto !important;
+  }
+
+  .canvas-scroll-area {
+    position: static !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  .paper-page {
+    width: 100% !important;
+    min-height: auto !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+    border: none !important;
+    background: #ffffff !important;
+  }
+
+  .editor-content {
+    min-height: auto !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+}

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor de Markdown Estilo Office - .MD & .PDF</title>
+  <meta name="description" content="Editor profissional de estilo Microsoft Office para arquivos Markdown (.md) com exportação para PDF, redimensionamento em centímetros, crop de imagens e formatação avançada.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232b579a'/><text x='50' y='52' dominant-baseline='central' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='bold' font-size='45'>M↓</text></svg>">
+  <link rel="alternate icon" type="image/png" href="assets/favicon.png">
+
+  <!-- Local CSS Imports -->
+  <link rel="stylesheet" href="lib/cropper.min.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/ribbon.css">
+  <link rel="stylesheet" href="css/canvas.css">
+  <link rel="stylesheet" href="css/modal.css">
+  <link rel="stylesheet" href="css/toast.css">
+</head>
+<body>
+  <div id="app-container">
+    
+    <!-- Top Office Title Bar -->
+    <header class="title-bar">
+      <div class="title-bar-left">
+        <div class="app-brand">
+          <i data-lucide="file-text"></i>
+          <span>Markdown Office</span>
+        </div>
+        
+        <div class="quick-access-tools">
+          <button class="title-btn" onclick="window.app.saveAsMarkdown()" data-tooltip="Salvar Markdown (Ctrl+S)">
+            <i data-lucide="save"></i>
+          </button>
+          <button class="title-btn" onclick="window.app.exportPDF()" data-tooltip="Exportar PDF">
+            <i data-lucide="file-down"></i>
+          </button>
+          <button class="title-btn" onclick="window.officeEditor.exec('undo')" data-tooltip="Desfazer">
+            <i data-lucide="undo-2"></i>
+          </button>
+          <button class="title-btn" onclick="window.officeEditor.exec('redo')" data-tooltip="Refazer">
+            <i data-lucide="redo-2"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Document Title -->
+      <div class="doc-title-container">
+        <input type="text" id="doc-title-input" class="doc-title-input" value="Meu_Documento" title="Nome do Documento">
+        <span class="doc-extension">.md</span>
+      </div>
+
+      <div class="title-bar-right">
+        <button class="title-btn" id="btn-toggle-theme" data-tooltip="Alternar Tema Claro/Escuro">
+          <i data-lucide="sun"></i>
+        </button>
+        <button class="title-btn" onclick="window.app.openMarkdownFile()" data-tooltip="Abrir Arquivo .MD">
+          <i data-lucide="folder-open"></i>
+        </button>
+        <button class="btn btn-success" onclick="window.app.saveAsMarkdown()" style="padding: 4px 10px; font-size: 11px;">
+          <i data-lucide="download" style="width: 14px; height: 14px;"></i> Salvar .MD
+        </button>
+        <button class="btn btn-primary" onclick="window.app.exportPDF()" style="padding: 4px 10px; font-size: 11px;">
+          <i data-lucide="file-check" style="width: 14px; height: 14px;"></i> Exportar PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- Microsoft Office Ribbon Navigation -->
+    <nav class="ribbon-container">
+      
+      <!-- Ribbon Tabs Navigation Header -->
+      <div class="ribbon-tabs">
+        <button class="ribbon-tab active" id="tab-home" data-pane="pane-home">Início</button>
+        <button class="ribbon-tab" id="tab-insert" data-pane="pane-insert">Inserir</button>
+        <button class="ribbon-tab contextual hidden" id="tab-picture-format" data-pane="pane-picture-format">Formatar Imagem</button>
+        <button class="ribbon-tab" id="tab-view" data-pane="pane-view">Exibir</button>
+        <button class="ribbon-tab" id="tab-export" data-pane="pane-export">Exportar</button>
+      </div>
+
+      <!-- Ribbon Panes Body -->
+      <div class="ribbon-content">
+        
+        <!-- PANE 1: INÍCIO (FORMATTING) -->
+        <div class="ribbon-pane active" id="pane-home">
+          
+          <!-- Group: Font & Typography -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <div class="ribbon-column">
+                <div class="ribbon-row">
+                  <select class="ribbon-select font-family-select" id="select-font-family" onchange="window.officeEditor.setFontFamily(this.value)" title="Fonte">
+                    <option value="Inter" selected>Inter (Padrão)</option>
+                    <option value="Calibri">Calibri</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="JetBrains Mono">JetBrains Mono</option>
+                    <option value="Fira Code">Fira Code</option>
+                    <option value="Outfit">Outfit</option>
+                  </select>
+
+                  <select class="ribbon-select font-size-select" id="select-font-size" onchange="window.officeEditor.setFontSize(this.value)" title="Tamanho da Fonte">
+                    <option value="9">9 pt</option>
+                    <option value="10">10 pt</option>
+                    <option value="11" selected>11 pt</option>
+                    <option value="12">12 pt</option>
+                    <option value="14">14 pt</option>
+                    <option value="16">16 pt</option>
+                    <option value="18">18 pt</option>
+                    <option value="24">24 pt</option>
+                    <option value="32">32 pt</option>
+                    <option value="48">48 pt</option>
+                  </select>
+                </div>
+
+                <div class="ribbon-row">
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.exec('bold')" data-tooltip="Negrito (Ctrl+B)">
+                    <i data-lucide="bold"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.exec('italic')" data-tooltip="Itálico (Ctrl+I)">
+                    <i data-lucide="italic"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.exec('underline')" data-tooltip="Sublinhado (Ctrl+U)">
+                    <i data-lucide="underline"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.exec('strikethrough')" data-tooltip="Tachado">
+                    <i data-lucide="strikethrough"></i>
+                  </button>
+
+                  <span style="width: 1px; height: 16px; background: var(--office-border); margin: 0 2px;"></span>
+
+                  <!-- Text Color Picker -->
+                  <div class="color-picker-wrapper" data-tooltip="Cor da Fonte">
+                    <button class="ribbon-btn-small" style="flex-direction: column;">
+                      <i data-lucide="baseline"></i>
+                      <div class="color-bar" id="text-color-bar"></div>
+                    </button>
+                    <input type="color" class="color-input-hidden" onchange="document.getElementById('text-color-bar').style.backgroundColor=this.value; window.officeEditor.setTextColor(this.value);">
+                  </div>
+
+                  <!-- Highlight Color Picker -->
+                  <div class="color-picker-wrapper" data-tooltip="Cor de Realce">
+                    <button class="ribbon-btn-small" style="flex-direction: column;">
+                      <i data-lucide="highlighter"></i>
+                      <div class="color-bar" id="hilite-color-bar" style="background-color: #ffeb3b;"></div>
+                    </button>
+                    <input type="color" class="color-input-hidden" value="#ffeb3b" onchange="document.getElementById('hilite-color-bar').style.backgroundColor=this.value; window.officeEditor.setHighlightColor(this.value);">
+                  </div>
+
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.clearFormatting()" data-tooltip="Limpar Formatação">
+                    <i data-lucide="remove-formatting"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <span class="ribbon-group-title">Fonte</span>
+          </div>
+
+          <!-- Group: Paragraph & Lists -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <div class="ribbon-column">
+                <div class="ribbon-row">
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.setAlignment('left')" data-tooltip="Alinhar à Esquerda">
+                    <i data-lucide="align-left"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.setAlignment('center')" data-tooltip="Centralizar">
+                    <i data-lucide="align-center"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.setAlignment('right')" data-tooltip="Alinhar à Direita">
+                    <i data-lucide="align-right"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.setAlignment('justify')" data-tooltip="Justificar">
+                    <i data-lucide="align-justify"></i>
+                  </button>
+                </div>
+
+                <div class="ribbon-row">
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.exec('insertUnorderedList')" data-tooltip="Marcadores (Lista)">
+                    <i data-lucide="list"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.exec('insertOrderedList')" data-tooltip="Numeração">
+                    <i data-lucide="list-ordered"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.insertChecklist()" data-tooltip="Lista de Verificação (Checklist)">
+                    <i data-lucide="list-checks"></i>
+                  </button>
+                  <button class="ribbon-btn-small" onclick="window.officeEditor.setHeading('blockquote')" data-tooltip="Citação (Blockquote)">
+                    <i data-lucide="quote"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <span class="ribbon-group-title">Parágrafo</span>
+          </div>
+
+          <!-- Group: Headings & Styles -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <div class="ribbon-row">
+                <select class="ribbon-select" onchange="window.officeEditor.setHeading(this.value)" style="width: 130px;" title="Estilos de Título">
+                  <option value="p">Normal (P)</option>
+                  <option value="h1">Título 1 (H1)</option>
+                  <option value="h2">Título 2 (H2)</option>
+                  <option value="h3">Título 3 (H3)</option>
+                  <option value="h4">Título 4 (H4)</option>
+                  <option value="pre">Bloco de Código</option>
+                  <option value="blockquote">Citação</option>
+                </select>
+              </div>
+            </div>
+            <span class="ribbon-group-title">Estilo</span>
+          </div>
+
+        </div>
+
+        <!-- PANE 2: INSERIR -->
+        <div class="ribbon-pane" id="pane-insert">
+          
+          <!-- Group: Images -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <button class="ribbon-btn" onclick="document.getElementById('file-input-image').click()" data-tooltip="Inserir Imagem do Computador">
+                <i data-lucide="image"></i>
+                <span>Imagem</span>
+              </button>
+              <input type="file" id="file-input-image" accept="image/*" class="hidden" onchange="if(this.files[0]) readFileAsDataURL(this.files[0]).then(url => window.imageManager.insertImage(url, this.files[0].name)); this.value='';">
+
+              <button class="ribbon-btn" onclick="window.app.openImageUrlModal()" data-tooltip="Inserir Imagem por URL/Link">
+                <i data-lucide="link-2"></i>
+                <span>Link Imagem</span>
+              </button>
+            </div>
+            <span class="ribbon-group-title">Ilustrações</span>
+          </div>
+
+          <!-- Group: Tables -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <div class="table-grid-dropdown">
+                <button class="ribbon-btn" id="btn-insert-table-dropdown" data-tooltip="Inserir Tabela de Dados">
+                  <i data-lucide="table"></i>
+                  <span>Tabela</span>
+                </button>
+                
+                <div class="table-matrix-popover" id="table-matrix-popover">
+                  <div class="table-matrix-grid" id="table-matrix-grid"></div>
+                  <div class="table-matrix-label" id="table-matrix-label">Tabela 3 x 3</div>
+                </div>
+              </div>
+            </div>
+            <span class="ribbon-group-title">Tabelas</span>
+          </div>
+
+          <!-- Group: Elements -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <button class="ribbon-btn" onclick="const url = prompt('Digite o Link/URL:'); if(url) window.officeEditor.insertLink(url);" data-tooltip="Inserir Hyperlink">
+                <i data-lucide="link"></i>
+                <span>Link</span>
+              </button>
+              <button class="ribbon-btn" onclick="window.officeEditor.insertHorizontalRule()" data-tooltip="Linha Horizontal Divisória">
+                <i data-lucide="minus"></i>
+                <span>Divisor</span>
+              </button>
+            </div>
+            <span class="ribbon-group-title">Elementos</span>
+          </div>
+
+        </div>
+
+        <!-- PANE 3: FORMATAR IMAGEM (CONTEXTUAL) -->
+        <div class="ribbon-pane" id="pane-picture-format">
+          
+          <!-- Group: Crop -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <button class="ribbon-btn btn-primary" onclick="window.imageCropper.openCropModal()" data-tooltip="Cortar / Ajustar Imagem Selecionada">
+                <i data-lucide="crop"></i>
+                <span>Cortar Imagem</span>
+              </button>
+            </div>
+            <span class="ribbon-group-title">Corte</span>
+          </div>
+
+          <!-- Group: Size in Centimeters (cm) -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <div class="ribbon-column">
+                <div class="cm-input-group">
+                  <label>Largura:</label>
+                  <input type="number" step="0.1" id="input-img-width-cm" class="cm-input" value="8.0" title="Largura em centímetros">
+                  <span class="cm-unit">cm</span>
+                </div>
+                <div class="cm-input-group">
+                  <label>Altura:</label>
+                  <input type="number" step="0.1" id="input-img-height-cm" class="cm-input" value="5.0" title="Altura em centímetros">
+                  <span class="cm-unit">cm</span>
+                </div>
+              </div>
+
+              <button class="ribbon-btn-small active" id="btn-lock-aspect-ratio" data-tooltip="Travar / Manter Proporção da Imagem">
+                <i data-lucide="lock"></i>
+              </button>
+              <button class="ribbon-btn-small" onclick="window.imageFormat.resetOriginalSize()" data-tooltip="Restaurar Tamanho Original">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </div>
+            <span class="ribbon-group-title">Tamanho (Centímetros)</span>
+          </div>
+
+          <!-- Group: Alignment -->
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <button class="ribbon-btn-small" onclick="window.imageFormat.alignImage('left')" data-tooltip="Alinhar à Esquerda">
+                <i data-lucide="align-left"></i>
+              </button>
+              <button class="ribbon-btn-small" onclick="window.imageFormat.alignImage('center')" data-tooltip="Centralizar no Texto">
+                <i data-lucide="align-center"></i>
+              </button>
+              <button class="ribbon-btn-small" onclick="window.imageFormat.alignImage('right')" data-tooltip="Alinhar à Direita">
+                <i data-lucide="align-right"></i>
+              </button>
+              <button class="ribbon-btn-small" onclick="window.imageManager.deleteSelectedImage()" data-tooltip="Excluir Imagem">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+            <span class="ribbon-group-title">Organizar</span>
+          </div>
+
+        </div>
+
+        <!-- PANE 4: EXIBIR -->
+        <div class="ribbon-pane" id="pane-view">
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <button class="ribbon-btn active" id="btn-view-paper" data-tooltip="Modo Documento em Folha A4">
+                <i data-lucide="file"></i>
+                <span>Folha A4</span>
+              </button>
+              <button class="ribbon-btn" id="btn-view-split" data-tooltip="Modo Dividido com Código Markdown Raw">
+                <i data-lucide="columns"></i>
+                <span>Modo Dividido</span>
+              </button>
+            </div>
+            <span class="ribbon-group-title">Modos de Exibição</span>
+          </div>
+        </div>
+
+        <!-- PANE 5: EXPORTAR -->
+        <div class="ribbon-pane" id="pane-export">
+          <div class="ribbon-group">
+            <div class="ribbon-group-content">
+              <button class="ribbon-btn btn-primary" onclick="window.app.saveAsMarkdown()" data-tooltip="Salvar Arquivo .md">
+                <i data-lucide="download"></i>
+                <span>Salvar .MD</span>
+              </button>
+              <button class="ribbon-btn btn-primary" onclick="if(window.imageManager)window.imageManager.deselectImage();window.print();" data-tooltip="Exportar / Salvar como PDF (A4)">
+                <i data-lucide="file-check"></i>
+                <span>Exportar PDF</span>
+              </button>
+              <button class="ribbon-btn" onclick="if(window.imageManager)window.imageManager.deselectImage();window.print();" data-tooltip="Imprimir em PDF">
+                <i data-lucide="printer"></i>
+                <span>Imprimir / PDF</span>
+              </button>
+            </div>
+            <span class="ribbon-group-title">Formatos de Saída</span>
+          </div>
+        </div>
+
+      </div>
+    </nav>
+
+    <!-- Main Workspace Container -->
+    <main class="editor-workspace">
+      
+      <!-- Top & Left Centimeter Rulers -->
+      <div class="ruler-corner"></div>
+      <div class="ruler-horizontal">
+        <div class="ruler-ticks" id="ruler-h-ticks"></div>
+      </div>
+      <div class="ruler-vertical">
+        <div class="ruler-ticks" id="ruler-v-ticks"></div>
+      </div>
+
+      <!-- A4 Scrollable Paper Area -->
+      <div class="canvas-scroll-area">
+        <div class="paper-page" id="paper-page">
+          
+          <!-- Editable Surface -->
+          <div class="editor-content" id="editor-canvas" contenteditable="true" spellcheck="true"></div>
+
+          <!-- Drag and Drop Visual Overlay Zone -->
+          <div class="drop-overlay" id="drop-overlay">
+            <i data-lucide="upload-cloud" style="width: 48px; height: 48px;"></i>
+            <span>Solte suas Imagens ou Arquivos .MD aqui</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Split Markdown Raw Textarea View Pane -->
+      <div class="split-pane" id="split-markdown-pane">
+        <div class="split-header">
+          <span>Código Fonte Markdown (.md)</span>
+          <span style="font-size: 11px; opacity: 0.7;">Sincronização em Tempo Real</span>
+        </div>
+        <textarea id="raw-markdown-textarea" class="raw-markdown-textarea" placeholder="# Digite seu Markdown aqui..."></textarea>
+      </div>
+
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="status-bar">
+      <div class="status-section">
+        <div class="status-item">
+          <span>Palavras:</span>
+          <span class="highlight" id="status-word-count">0</span>
+        </div>
+        <div class="status-item">
+          <span>Caracteres:</span>
+          <span class="highlight" id="status-char-count">0</span>
+        </div>
+        <div class="status-item">
+          <span>Tempo de Leitura:</span>
+          <span class="highlight" id="status-reading-time">1 min</span>
+        </div>
+      </div>
+
+      <div class="status-section">
+        <div class="zoom-control">
+          <i data-lucide="zoom-out" style="width: 14px; height: 14px;"></i>
+          <input type="range" id="zoom-slider" class="zoom-slider" min="50" max="150" value="100" title="Zoom">
+          <i data-lucide="zoom-in" style="width: 14px; height: 14px;"></i>
+          <span id="zoom-label" style="font-weight: 600; width: 36px;">100%</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- MODAL 1: CROP IMAGE DIALOG -->
+  <div class="modal-overlay" id="crop-modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="crop"></i>
+          <span>Cortar e Ajustar Imagem</span>
+        </div>
+        <button class="icon-btn" id="btn-close-crop-modal"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="crop-viewport-container">
+          <img id="crop-target-image" src="" alt="Cortar">
+        </div>
+
+        <div class="crop-toolbar">
+          <div class="crop-tool-group">
+            <span style="font-size: 11px; font-weight: 600; margin-right: 4px;">Proporção:</span>
+            <button class="crop-aspect-btn active" data-aspect="free">Livre</button>
+            <button class="crop-aspect-btn" data-aspect="1:1">1:1</button>
+            <button class="crop-aspect-btn" data-aspect="16:9">16:9</button>
+            <button class="crop-aspect-btn" data-aspect="4:3">4:3</button>
+            <button class="crop-aspect-btn" data-aspect="3:2">3:2</button>
+          </div>
+
+          <div class="crop-tool-group">
+            <button class="ribbon-btn-small" id="btn-crop-rotate-left" data-tooltip="Girar 90° Anti-horário"><i data-lucide="rotate-ccw"></i></button>
+            <button class="ribbon-btn-small" id="btn-crop-rotate-right" data-tooltip="Girar 90° Horário"><i data-lucide="rotate-cw"></i></button>
+            <button class="ribbon-btn-small" id="btn-crop-zoom-in" data-tooltip="Aumentar Zoom"><i data-lucide="zoom-in"></i></button>
+            <button class="ribbon-btn-small" id="btn-crop-zoom-out" data-tooltip="Diminuir Zoom"><i data-lucide="zoom-out"></i></button>
+            <button class="ribbon-btn-small" id="btn-crop-reset" data-tooltip="Restaurar"><i data-lucide="refresh-cw"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-crop">Cancelar</button>
+        <button class="btn btn-primary" id="btn-apply-crop"><i data-lucide="check"></i> Aplicar Corte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: INSERT IMAGE URL DIALOG -->
+  <div class="modal-overlay" id="url-image-modal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="link-2"></i>
+          <span>Inserir Imagem via URL</span>
+        </div>
+        <button class="icon-btn" onclick="window.app.closeImageUrlModal()"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="input-image-url">Endereço/URL da Imagem:</label>
+          <input type="text" id="input-image-url" class="form-input" placeholder="https://exemplo.com/imagem.png" oninput="document.getElementById('url-preview-img').src=this.value;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Pré-visualização:</label>
+          <div class="image-preview-box">
+            <img id="url-preview-img" src="" alt="Insira a URL acima" onerror="this.src='';">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.app.closeImageUrlModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="window.app.confirmInsertImageUrl()"><i data-lucide="plus"></i> Inserir Imagem</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor JS Libraries -->
+  <script src="lib/lucide.min.js"></script>
+  <script src="lib/cropper.min.js"></script>
+  <script src="lib/marked.min.js"></script>
+  <script src="lib/turndown.min.js"></script>
+  <script src="lib/html2pdf.bundle.min.js"></script>
+
+  <!-- Application Modules -->
+  <script src="js/utils.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/imageManager.js"></script>
+  <script src="js/imageCropper.js"></script>
+  <script src="js/imageFormat.js"></script>
+  <script src="js/markdownEngine.js"></script>
+  <script src="js/pdfExporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+/* Main CSS Design System & Theme Variables */
+
+:root {
+  /* Primary Office Theme Colors */
+  --office-blue: #107c41;
+  --office-blue-dark: #0b5a2f;
+  --office-blue-light: #e8f5e9;
+  --office-ribbon-bg: #f3f3f3;
+  --office-border: #d1d1d1;
+  --office-border-light: #e5e5e5;
+  --office-hover: #e0e0e0;
+  --office-active: #d0d0d0;
+  
+  /* Text & Surface Colors */
+  --bg-app: #e6e6e6;
+  --bg-surface: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --text-main: #1a1a1a;
+  --text-muted: #616161;
+  --text-light: #8d8d8d;
+  
+  /* Accent & Status */
+  --accent-color: #2b579a; /* MS Word Classic Blue */
+  --accent-color-hover: #1f3d6d;
+  --accent-light: #e8f0fe;
+  --danger-color: #d93025;
+  --success-color: #107c41;
+  --warning-color: #f2994a;
+  
+  /* Shadow System */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.18);
+  --paper-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  
+  /* Typography - Fast Fallbacks */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  
+  /* Dimensions & Spacing */
+  --ribbon-height: 135px;
+  --titlebar-height: 42px;
+  --statusbar-height: 28px;
+  --a4-width-px: 794px; /* 210mm at 96 DPI */
+  --a4-height-px: 1123px; /* 297mm at 96 DPI */
+  --ruler-size: 24px;
+}
+
+/* Dark Mode Theme Tokens */
+[data-theme="dark"] {
+  --office-ribbon-bg: #202020;
+  --office-border: #383838;
+  --office-border-light: #2c2c2c;
+  --office-hover: #333333;
+  --office-active: #444444;
+  
+  --bg-app: #121212;
+  --bg-surface: #1e1e1e;
+  --bg-secondary: #252525;
+  --text-main: #e1e1e1;
+  --text-muted: #a0a0a0;
+  --text-light: #707070;
+  
+  --paper-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --accent-light: #1e2c40;
+}
+
+/* Reset & Box Sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-main);
+  background-color: var(--bg-app);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* App Container Layout */
+#app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--office-border);
+  border-radius: 5px;
+  border: 2px solid var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-light);
+}
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.icon-btn:hover {
+  background-color: var(--office-hover);
+}
+
+.icon-btn:active {
+  background-color: var(--office-active);
+}
+
+/* Tooltip Base */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: -32px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  background: #2b2b2b;
+  color: #ffffff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.15s ease;
+  z-index: 9999;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}

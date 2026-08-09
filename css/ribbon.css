@@ -1,0 +1,405 @@
+/* Office Ribbon UI Styles */
+
+/* Top Title Bar */
+.title-bar {
+  height: var(--titlebar-height);
+  background-color: var(--accent-color);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  user-select: none;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.title-bar-left, .title-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  margin-right: 12px;
+}
+
+.app-brand i {
+  font-size: 18px;
+}
+
+.quick-access-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.title-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.doc-title-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 3px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.doc-title-input {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 13px;
+  outline: none;
+  width: 220px;
+  text-align: center;
+}
+
+.doc-title-input:focus {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+}
+
+.doc-extension {
+  font-size: 11px;
+  opacity: 0.8;
+  font-weight: 600;
+}
+
+/* Ribbon Container */
+.ribbon-container {
+  background-color: var(--office-ribbon-bg);
+  border-bottom: 1px solid var(--office-border);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  z-index: 90;
+}
+
+/* Ribbon Tabs Bar */
+.ribbon-tabs {
+  display: flex;
+  align-items: center;
+  padding: 2px 16px 0 16px;
+  background-color: var(--office-ribbon-bg);
+  border-bottom: 1px solid var(--office-border-light);
+  gap: 2px;
+}
+
+.ribbon-tab {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-main);
+  background: transparent;
+  border: none;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease;
+}
+
+.ribbon-tab:hover {
+  background-color: var(--office-hover);
+  color: var(--accent-color);
+}
+
+.ribbon-tab.active {
+  background-color: var(--bg-surface);
+  color: var(--accent-color);
+  font-weight: 600;
+  box-shadow: 0 -2px 0 var(--accent-color) inset;
+}
+
+.ribbon-tab.contextual {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.ribbon-tab.contextual.active {
+  color: #2e7d32;
+  box-shadow: 0 -2px 0 #2e7d32 inset;
+}
+
+/* Ribbon Contents Bar */
+.ribbon-content {
+  height: 90px;
+  background-color: var(--bg-surface);
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+}
+
+.ribbon-pane {
+  display: none;
+  height: 100%;
+  align-items: center;
+  gap: 12px;
+}
+
+.ribbon-pane.active {
+  display: flex;
+}
+
+/* Ribbon Group Container */
+.ribbon-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding-right: 12px;
+  border-right: 1px solid var(--office-border-light);
+}
+
+.ribbon-group-title {
+  font-size: 10px;
+  color: var(--text-light);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.ribbon-group-content {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+/* Ribbon Large & Small Action Buttons */
+.ribbon-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.12s ease;
+  height: 56px;
+  min-width: 52px;
+}
+
+.ribbon-btn:hover {
+  background-color: var(--office-hover);
+  border-color: var(--office-border);
+}
+
+.ribbon-btn:active, .ribbon-btn.active {
+  background-color: var(--office-active);
+  border-color: var(--office-border);
+}
+
+.ribbon-btn.btn-primary {
+  background-color: var(--accent-light);
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+  font-weight: 600;
+}
+
+.ribbon-btn-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.12s ease;
+  height: 26px;
+  min-width: 26px;
+}
+
+.ribbon-btn-small:hover {
+  background-color: var(--office-hover);
+  border-color: var(--office-border);
+}
+
+.ribbon-btn-small.active {
+  background-color: var(--office-active);
+  border-color: var(--office-border);
+  color: var(--accent-color);
+}
+
+.ribbon-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ribbon-column {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Inputs & Selects inside Ribbon */
+.ribbon-select {
+  height: 26px;
+  border: 1px solid var(--office-border);
+  border-radius: 4px;
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  padding: 0 6px;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.ribbon-select:hover {
+  border-color: var(--text-muted);
+}
+
+.ribbon-select:focus {
+  border-color: var(--accent-color);
+}
+
+.font-family-select {
+  width: 140px;
+}
+
+.font-size-select {
+  width: 58px;
+}
+
+/* Centimeter Input Group */
+.cm-input-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.cm-input {
+  width: 58px;
+  height: 26px;
+  border: 1px solid var(--office-border);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 12px;
+  text-align: right;
+  outline: none;
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+}
+
+.cm-input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(43, 87, 154, 0.15);
+}
+
+.cm-unit {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Color Picker Button */
+.color-picker-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.color-input-hidden {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.color-bar {
+  width: 16px;
+  height: 3px;
+  border-radius: 1px;
+  margin-top: 1px;
+  background-color: #000000;
+}
+
+/* Dropdown Grid for Tables */
+.table-grid-dropdown {
+  position: relative;
+}
+
+.table-matrix-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--office-border);
+  border-radius: 6px;
+  padding: 10px;
+  box-shadow: var(--shadow-md);
+  z-index: 1000;
+  display: none;
+}
+
+.table-matrix-popover.show {
+  display: block;
+}
+
+.table-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 18px);
+  grid-template-rows: repeat(10, 18px);
+  gap: 3px;
+}
+
+.table-cell-box {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--office-border);
+  border-radius: 2px;
+  background-color: var(--bg-secondary);
+  cursor: pointer;
+}
+
+.table-cell-box.highlight {
+  background-color: var(--accent-light);
+  border-color: var(--accent-color);
+}
+
+.table-matrix-label {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-weight: 600;
+}
